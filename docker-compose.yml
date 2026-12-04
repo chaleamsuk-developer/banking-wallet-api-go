@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: banking-wallet-api-v2-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: 5433_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - banking_wallet_api_v2_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d 5433_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  banking_wallet_api_v2_data:

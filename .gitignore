@@ -1,0 +1,32 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+coverage.out
+
+# Temporary files
+tmp/
+
+# Go build files
+bin/
+vendor/
+*.exe
+*.test
+*.out
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# IDE and editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,298 @@
+basePath: /
+definitions:
+  dto.AmountRequest:
+    properties:
+      amount_cents:
+        type: integer
+    type: object
+  dto.CreateAccountRequest:
+    properties:
+      account_number:
+        maxLength: 32
+        minLength: 6
+        type: string
+      owner_name:
+        maxLength: 120
+        minLength: 2
+        type: string
+    required:
+    - account_number
+    - owner_name
+    type: object
+  dto.TransferRequest:
+    properties:
+      amount_cents:
+        type: integer
+      from_account_id:
+        type: string
+      to_account_id:
+        type: string
+    required:
+    - from_account_id
+    - to_account_id
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API for managing bank accounts, deposits, withdrawals, transfers,
+    and transaction history.
+  title: Banking Wallet API
+  version: "1.0"
+paths:
+  /api/v1/accounts:
+    post:
+      consumes:
+      - application/json
+      description: Create a wallet account for an account owner.
+      parameters:
+      - description: Account information
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Account created
+          schema:
+            $ref: '#/definitions/dto.CreateAccountRequest'
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Account conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create a new bank account
+      tags:
+      - Accounts
+  /api/v1/accounts/{id}:
+    get:
+      description: Retrieve a bank account by its ID.
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Account details
+          schema:
+            $ref: '#/definitions/dto.CreateAccountRequest'
+        "400":
+          description: Request failed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Account not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get account details
+      tags:
+      - Accounts
+  /api/v1/accounts/{id}/deposit:
+    post:
+      consumes:
+      - application/json
+      description: Add money to a bank account.
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Deposit amount
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AmountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated account
+          schema:
+            $ref: '#/definitions/dto.AmountRequest'
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Account not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Transaction conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Deposit money
+      tags:
+      - Transactions
+  /api/v1/accounts/{id}/transactions:
+    get:
+      description: Retrieve transaction history with pagination.
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 20
+        description: Maximum number of records
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of records to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Transaction history
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Account not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List account transactions
+      tags:
+      - Transactions
+  /api/v1/accounts/{id}/withdraw:
+    post:
+      consumes:
+      - application/json
+      description: Withdraw money from a bank account.
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Withdrawal amount
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AmountRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated account
+          schema:
+            $ref: '#/definitions/dto.AmountRequest'
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Account not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Insufficient funds
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Withdraw money
+      tags:
+      - Transactions
+  /api/v1/transfers:
+    post:
+      consumes:
+      - application/json
+      description: Transfer money from one account to another.
+      parameters:
+      - description: Transfer information
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.TransferRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Transfer completed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Account not found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Transfer conflict or insufficient funds
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Transfer money between accounts
+      tags:
+      - Transactions
+  /health:
+    get:
+      description: Check whether the Banking Wallet API is running.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API is healthy
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Check API health
+      tags:
+      - Health
+schemes:
+- http
+swagger: "2.0"
