@@ -104,3 +104,12 @@ go test ./... -cover
 - Transfer runs in a single GORM transaction. Any failed write causes rollback.
 - The source and destination account rows are locked in stable ID order to reduce deadlock risk.
 - The service layer is tested with a fake repository; repository transaction behavior should additionally be integration-tested against PostgreSQL.
+
+## API Documentation
+
+Swagger UI is available at:
+
+http://localhost:8080/swagger/index.html
+
+Use Swagger UI to explore API endpoints,
+request parameters, request bodies, and responses.
